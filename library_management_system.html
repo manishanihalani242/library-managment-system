@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #F7F5F0;
+    --surface:   #FFFFFF;
+    --surface2:  #F0EDE7;
+    --border:    #E2DDD6;
+    --border2:   #CCC8BF;
+    --text:      #1A1814;
+    --text2:     #6B6760;
+    --text3:     #A09D99;
+    --accent:    #2D5016;
+    --accent-bg: #EBF2E4;
+    --accent-lt: #C5DCAA;
+    --warn:      #7A4A00;
+    --warn-bg:   #FFF3DC;
+    --danger:    #8B1A1A;
+    --danger-bg: #FDEAEA;
+    --info:      #0C3B6E;
+    --info-bg:   #E4EEFA;
+    --radius:    10px;
+    --radius-lg: 16px;
+    --shadow:    0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0,0,0,.18);
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: .01em;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  header h1 svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .header-sub { font-size: 12px; opacity: .65; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* ── Layout ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+
+  /* ── Stats ── */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .stat-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .stat-icon.green  { background: var(--accent-bg); color: var(--accent); }
+  .stat-icon.amber  { background: var(--warn-bg);   color: var(--warn); }
+  .stat-icon.red    { background: var(--danger-bg); color: var(--danger); }
+  .stat-icon.blue   { background: var(--info-bg);   color: var(--info); }
+  .stat-num  { font-size: 1.6rem; font-weight: 600; line-height: 1; }
+  .stat-lbl  { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: var(--radius); padding: 4px; margin-bottom: 1.25rem; }
+  .tab-btn {
+    flex: 1; padding: 9px 14px;
+    border: none; background: transparent;
+    border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--text2);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all .15s;
+  }
+  .tab-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,.6); }
+  .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+  /* ── Panel ── */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .card-title { font-family: 'DM Serif Display', serif; font-size: 1.1rem; font-weight: 400; margin-bottom: 1rem; color: var(--text); }
+
+  /* ── Form ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; }
+  .form-group input,
+  .form-group select {
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  .form-group input:focus,
+  .form-group select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  .form-actions { margin-top: 1.25rem; display: flex; gap: 8px; }
+
+  /* ── Buttons ── */
+  .btn {
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s;
+    border: 1px solid transparent;
+  }
+  .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary  { background: var(--accent);  color: #fff; }
+  .btn-primary:hover { background: #3a6b1e; }
+  .btn-danger   { background: var(--danger-bg); color: var(--danger); border-color: #f0b0b0; }
+  .btn-danger:hover { background: #fbd8d8; }
+  .btn-success  { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-lt); }
+  .btn-success:hover { background: #d8ecbf; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ── Search ── */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .search-bar input {
+    flex: 1; border: 1px solid var(--border2); border-radius: var(--radius);
+    padding: 9px 12px 9px 36px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    background: var(--surface); color: var(--text);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23A09D99' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 10px center;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search-bar input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+
+  /* ── Table ── */
+  .table-wrap { border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead tr { background: var(--surface2); }
+  th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAF8; }
+  .td-id { font-size: 11px; color: var(--text3); font-weight: 500; }
+  .td-title { font-weight: 600; font-size: 14px; }
+  .td-sub  { font-size: 12px; color: var(--text2); }
+
+  /* ── Badges ── */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .badge-available { background: var(--accent-bg);  color: var(--accent); }
+  .badge-issued    { background: var(--warn-bg);    color: var(--warn); }
+  .badge-overdue   { background: var(--danger-bg);  color: var(--danger); }
+  .badge-returned  { background: var(--info-bg);    color: var(--info); }
+
+  /* ── Fine Box ── */
+  .fine-box {
+    background: var(--danger-bg); border: 1px solid #f0b0b0;
+    border-radius: var(--radius); padding: 14px 18px; margin-top: 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .fine-box .fine-label { font-size: 13px; color: var(--danger); }
+  .fine-box .fine-label strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .fine-box .fine-amount { font-size: 1.8rem; font-weight: 700; color: var(--danger); }
+  .ontime-box {
+    background: var(--accent-bg); border: 1px solid var(--accent-lt);
+    border-radius: var(--radius); padding: 12px 16px; margin-top: 14px;
+    font-size: 13px; color: var(--accent); font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ontime-box svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+  /* ── Empty ── */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text3); }
+  .empty svg { width: 40px; height: 40px; stroke: currentColor; fill: none; stroke-width: 1.4; margin: 0 auto 10px; display: block; }
+  .empty p { font-size: 14px; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    padding: 12px 18px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 600;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .3s, transform .3s;
+    pointer-events: none; z-index: 999; max-width: 280px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-ok  { background: var(--accent);  color: #fff; }
+  .toast-err { background: var(--danger);  color: #fff; }
+  .toast-info{ background: var(--info);    color: #fff; }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .form-grid, .form-grid3 { grid-template-columns: 1fr; }
+    .tabs { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<header>
+  <h1>
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    Library Management System
+  </h1>
+  <span class="header-sub">Rs 5 fine / day overdue</span>
+</header>
+
+<div class="container">
+
+  <!-- ── Stats ── -->
+  <div class="stats" id="stats-bar"></div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('books')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Books
+    </button>
+    <button class="tab-btn" onclick="switchTab('issue')">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      Issue
+    </button>
+    <button class="tab-btn" onclick="switchTab('return')">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Return
+    </button>
+    <button class="tab-btn" onclick="switchTab('fines')">
+      <svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>
+      Fines
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════
+       BOOKS PANEL
+  ════════════════════════════════════ -->
+  <div class="panel active" id="panel-books">
+    <div class="card">
+      <p class="card-title">Add New Book</p>
+      <div class="form-grid">
+        <div class="form-group"><label>Title</label><input id="b-title" placeholder="e.g. Clean Code"></div>
+        <div class="form-group"><label>Author</label><input id="b-author" placeholder="e.g. Robert C. Martin"></div>
+      </div>
+      <div class="form-grid3" style="margin-top:12px">
+        <div class="form-group"><label>ISBN</label><input id="b-isbn" placeholder="978-..."></div>
+        <div class="form-group"><label>Genre</label>
+          <select id="b-genre">
+            <option>Fiction</option><option>Non-fiction</option><option>Science</option>
+            <option>History</option><option>Technology</option><option>Biography</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Copies</label><input id="b-copies" type="number" min="1" value="1"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="App.addBook()">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Add Book
+        </button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <input id="book-search" placeholder="Search by title, author, or ISBN…" oninput="App.renderBooks()">
+    </div>
+    <div id="books-table"></div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       ISSUE PANEL
+  ════════════════════════════════════ -->
+  <div class="panel" id="panel-issue">
+    <div class="card">
+      <p class="card-title">Issue a Book</p>
+      <div class="form-grid">
+        <div class="form-group"><label>Member Name</label><input id="i-member" placeholder="Full name"></div>
+        <div class="form-group"><label>Member ID</label><input id="i-mid" placeholder="e.g. M-001"></div>
+      </div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="form-group"><label>Select Book</label><select id="i-book"></select></div>
+        <div class="form-group"><label>Due Date</label><input id="i-due" type="date"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="App.issueBook()">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          Issue Book
+        </button>
+      </div>
+    </div>
+    <div id="issued-table"></div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       RETURN PANEL
+  ════════════════════════════════════ -->
+  <div class="panel" id="panel-return">
+    <div class="card">
+      <p class="card-title">Process Return</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Issued Record</label>
+          <select id="r-record" onchange="App.updateFinePreview()"></select>
+        </div>
+        <div class="form-group">
+          <label>Return Date</label>
+          <input id="r-date" type="date" onchange="App.updateFinePreview()">
+        </div>
+      </div>
+      <div id="fine-preview"></div>
+      <div class="form-actions">
+        <button class="btn btn-success" onclick="App.processReturn()">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Confirm Return
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       FINES PANEL
+  ════════════════════════════════════ -->
+  <div class="panel" id="panel-fines">
+    <div class="search-bar">
+      <input id="fine-search" placeholder="Search by member name or ID…" oninput="App.renderFines()">
+    </div>
+    <div id="fines-table"></div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT — OOP Architecture
+══════════════════════════════════════ -->
+<script>
+
+// ─────────────────────────────────────────
+// CLASS: Book
+// ─────────────────────────────────────────
+class Book {
+  constructor(id, title, author, isbn, genre, copies) {
+    this.id        = id;
+    this.title     = title;
+    this.author    = author;
+    this.isbn      = isbn;
+    this.genre     = genre;
+    this.copies    = copies;
+    this.available = copies;
+  }
+
+  isAvailable()  { return this.available > 0; }
+  checkOut()     { if (this.isAvailable()) this.available--; }
+  checkIn()      { if (this.available < this.copies) this.available++; }
+
+  statusBadge() {
+    if (this.available > 0)
+      return `<span class="badge badge-available">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        ${this.available}/${this.copies}
+      </span>`;
+    return `<span class="badge badge-issued">All Issued</span>`;
+  }
+}
+
+// ─────────────────────────────────────────
+// CLASS: Member
+// ─────────────────────────────────────────
+class Member {
+  constructor(name, memberId) {
+    this.name     = name;
+    this.memberId = memberId;
+  }
+}
+
+// ─────────────────────────────────────────
+// CLASS: IssuedRecord
+// ─────────────────────────────────────────
+class IssuedRecord {
+  static FINE_PER_DAY = 5; // Rs per day
+
+  constructor(id, book, member, dueDate) {
+    this.id         = id;
+    this.bookId     = book.id;
+    this.bookTitle  = book.title;
+    this.member     = member.name;
+    this.memberId   = member.memberId;
+    this.issueDate  = IssuedRecord.today();
+    this.dueDate    = dueDate;
+    this.returnDate = null;
+    this.fine       = 0;
+  }
+
+  static today() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  static daysBetween(a, b) {
+    return Math.floor((new Date(b) - new Date(a)) / 86400000);
+  }
+
+  isActive()   { return !this.returnDate; }
+  isOverdue()  { return this.isActive() && IssuedRecord.today() > this.dueDate; }
+
+  overdueDays() {
+    if (!this.isOverdue()) return 0;
+    return IssuedRecord.daysBetween(this.dueDate, IssuedRecord.today());
+  }
+
+  calculateFine(returnDate) {
+    if (returnDate > this.dueDate) {
+      const days = IssuedRecord.daysBetween(this.dueDate, returnDate);
+      return days * IssuedRecord.FINE_PER_DAY;
+    }
+    return 0;
+  }
+
+  processReturn(returnDate) {
+    this.returnDate = returnDate;
+    this.fine       = this.calculateFine(returnDate);
+    return this.fine;
+  }
+
+  statusBadge() {
+    if (!this.isActive())
+      return `<span class="badge badge-returned">Returned</span>`;
+    if (this.isOverdue())
+      return `<span class="badge badge-overdue">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        ${this.overdueDays()}d overdue
+      </span>`;
+    return `<span class="badge badge-issued">Issued</span>`;
+  }
+}
+
+// ─────────────────────────────────────────
+// CLASS: Library  (main controller)
+// ─────────────────────────────────────────
+class Library {
+  constructor() {
+    this.books    = [];
+    this.records  = [];
+    this._bookSeq = 0;
+    this._recSeq  = 0;
+    this._seedData();
+  }
+
+  // ── Internal helpers ──────────────────
+  _nextBookId() { return 'BK' + String(++this._bookSeq).padStart(3,'0'); }
+  _nextRecId()  { return 'IS' + String(++this._recSeq).padStart(3,'0');  }
+
+  _seedData() {
+    const seed = [
+      ['The Pragmatic Programmer','Andrew Hunt','9780135957059','Technology',3],
+      ['Sapiens','Yuval Noah Harari','9780062316097','History',2],
+      ['Clean Code','Robert C. Martin','9780132350884','Technology',2],
+      ['Atomic Habits','James Clear','9780735211292','Non-fiction',3],
+      ['1984','George Orwell','9780451524935','Fiction',2],
+    ];
+    seed.forEach(([t,a,i,g,c]) => {
+      const b = new Book(this._nextBookId(), t, a, i, g, c);
+      this.books.push(b);
+    });
+    // Two sample issues (one overdue)
+    const b1 = this.books[2]; // Clean Code
+    b1.checkOut();
+    const r1 = new IssuedRecord(this._nextRecId(), b1, new Member('Ali Hassan','M-001'), '2026-05-20');
+    r1.issueDate = '2026-05-06';
+    this.records.push(r1);
+
+    const b2 = this.books[3]; // Atomic Habits
+    b2.checkOut();
+    const r2 = new IssuedRecord(this._nextRecId(), b2, new Member('Sara Malik','M-002'), '2026-06-20');
+    r2.issueDate = '2026-06-06';
+    this.records.push(r2);
+  }
+
+  // ── Book operations ───────────────────
+  addBook(title, author, isbn, genre, copies) {
+    const b = new Book(this._nextBookId(), title, author, isbn, genre, copies);
+    this.books.push(b);
+    return b;
+  }
+
+  deleteBook(id) {
+    const b = this.findBook(id);
+    if (!b) throw new Error('Book not found');
+    if (b.available < b.copies) throw new Error('Cannot delete — copies currently issued');
+    this.books = this.books.filter(x => x.id !== id);
+  }
+
+  findBook(id)    { return this.books.find(b => b.id === id); }
+  availableBooks(){ return this.books.filter(b => b.isAvailable()); }
+
+  searchBooks(q) {
+    const lq = q.toLowerCase();
+    return this.books.filter(b =>
+      b.title.toLowerCase().includes(lq) ||
+      b.author.toLowerCase().includes(lq) ||
+      b.isbn.includes(lq)
+    );
+  }
+
+  // ── Issue / Return ────────────────────
+  issueBook(bookId, memberName, memberId, dueDate) {
+    const book = this.findBook(bookId);
+    if (!book || !book.isAvailable()) throw new Error('Book not available');
+    book.checkOut();
+    const rec = new IssuedRecord(this._nextRecId(), book, new Member(memberName, memberId), dueDate);
+    this.records.push(rec);
+    return rec;
+  }
+
+  returnBook(recordId, returnDate) {
+    const rec = this.records.find(r => r.id === recordId);
+    if (!rec || !rec.isActive()) throw new Error('Invalid record');
+    const fine = rec.processReturn(returnDate);
+    const book = this.findBook(rec.bookId);
+    if (book) book.checkIn();
+    return fine;
+  }
+
+  findRecord(id) { return this.records.find(r => r.id === id); }
+  activeRecords(){ return this.records.filter(r => r.isActive()); }
+  fineRecords()  { return this.records.filter(r => r.returnDate && r.fine > 0); }
+
+  // ── Stats ─────────────────────────────
+  totalBooks()   { return this.books.reduce((s,b) => s + b.copies, 0); }
+  totalAvail()   { return this.books.reduce((s,b) => s + b.available, 0); }
+  totalIssued()  { return this.activeRecords().length; }
+  totalOverdue() { return this.records.filter(r => r.isOverdue()).length; }
+}
+
+// ─────────────────────────────────────────
+// APP CONTROLLER (UI bindings)
+// ─────────────────────────────────────────
+const lib = new Library();
+
+const App = {
+
+  // ── Toast ───────────────────────────
+  toast(msg, type = 'ok') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast toast-${type} show`;
+    setTimeout(() => el.className = 'toast', 2800);
+  },
+
+  // ── Tab switching ────────────────────
+  switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) =>
+      b.classList.toggle('active', ['books','issue','return','fines'][i] === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    this.renderStats();
+    if (name === 'issue')  { this.populateIssueBook(); this.renderIssuedTable(); }
+    if (name === 'return') { this.populateReturnRecord(); this.updateFinePreview(); }
+    if (name === 'fines')  this.renderFines();
+  },
+
+  // ── Stats ───────────────────────────
+  renderStats() {
+    document.getElementById('stats-bar').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div><div class="stat-num">${lib.totalBooks()}</div><div class="stat-lbl">Total Books</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div><div class="stat-num">${lib.totalAvail()}</div><div class="stat-lbl">Available</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <div><div class="stat-num">${lib.totalIssued()}</div><div class="stat-lbl">Issued</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div><div class="stat-num">${lib.totalOverdue()}</div><div class="stat-lbl">Overdue</div></div>
+      </div>`;
+  },
+
+  // ── Books ───────────────────────────
+  addBook() {
+    const title  = document.getElementById('b-title').value.trim();
+    const author = document.getElementById('b-author').value.trim();
+    const isbn   = document.getElementById('b-isbn').value.trim();
+    const genre  = document.getElementById('b-genre').value;
+    const copies = parseInt(document.getElementById('b-copies').value) || 1;
+    if (!title || !author) { this.toast('Title and author are required', 'err'); return; }
+    lib.addBook(title, author, isbn, genre, copies);
+    ['b-title','b-author','b-isbn'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('b-copies').value = 1;
+    this.renderBooks();
+    this.renderStats();
+    this.toast('Book added — "' + title + '"');
+  },
+
+  deleteBook(id) {
+    try {
+      lib.deleteBook(id);
+      this.renderBooks();
+      this.renderStats();
+      this.toast('Book removed');
+    } catch(e) {
+      this.toast(e.message, 'err');
+    }
+  },
+
+  renderBooks() {
+    const q       = document.getElementById('book-search').value;
+    const results = q ? lib.searchBooks(q) : lib.books;
+    const el      = document.getElementById('books-table');
+    if (!results.length) {
+      el.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><p>No books found</p></div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Title / ISBN</th><th>Author</th><th>Genre</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            ${results.map(b => `
+              <tr>
+                <td class="td-id">${b.id}</td>
+                <td>
+                  <div class="td-title">${b.title}</div>
+                  <div class="td-sub">${b.isbn || '—'}</div>
+                </td>
+                <td>${b.author}</td>
+                <td>${b.genre}</td>
+                <td>${b.statusBadge()}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm" onclick="App.deleteBook('${b.id}')">
+                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  },
+
+  // ── Issue ───────────────────────────
+  populateIssueBook() {
+    const sel   = document.getElementById('i-book');
+    const avail = lib.availableBooks();
+    sel.innerHTML = avail.length
+      ? avail.map(b => `<option value="${b.id}">${b.title} (${b.available} avail.)</option>`).join('')
+      : `<option disabled>No books available</option>`;
+    const d = new Date(); d.setDate(d.getDate() + 14);
+    document.getElementById('i-due').value = d.toISOString().split('T')[0];
+  },
+
+  issueBook() {
+    const member = document.getElementById('i-member').value.trim();
+    const mid    = document.getElementById('i-mid').value.trim();
+    const bookId = document.getElementById('i-book').value;
+    const due    = document.getElementById('i-due').value;
+    if (!member || !mid || !bookId || !due) { this.toast('All fields are required', 'err'); return; }
+    try {
+      lib.issueBook(bookId, member, mid, due);
+      document.getElementById('i-member').value = '';
+      document.getElementById('i-mid').value    = '';
+      this.populateIssueBook();
+      this.renderIssuedTable();
+      this.renderStats();
+      this.toast('Book issued to ' + member);
+    } catch(e) {
+      this.toast(e.message, 'err');
+    }
+  },
+
+  renderIssuedTable() {
+    const active = lib.activeRecords();
+    const el     = document.getElementById('issued-table');
+    if (!active.length) {
+      el.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><p>No active issues</p></div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Status</th></tr></thead>
+          <tbody>
+            ${active.map(r => `
+              <tr>
+                <td class="td-id">${r.id}</td>
+                <td class="td-title">${r.bookTitle}</td>
+                <td>
+                  <div>${r.member}</div>
+                  <div class="td-sub">${r.memberId}</div>
+                </td>
+                <td>${r.issueDate}</td>
+                <td>${r.dueDate}</td>
+                <td>${r.statusBadge()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  },
+
+  // ── Return ───────────────────────────
+  populateReturnRecord() {
+    const sel    = document.getElementById('r-record');
+    const active = lib.activeRecords();
+    sel.innerHTML = active.length
+      ? active.map(r => `<option value="${r.id}">${r.id} — ${r.bookTitle} (${r.member})</option>`).join('')
+      : `<option disabled>No active issues</option>`;
+    document.getElementById('r-date').value = IssuedRecord.today();
+  },
+
+  updateFinePreview() {
+    const recId  = document.getElementById('r-record').value;
+    const retDate= document.getElementById('r-date').value;
+    const rec    = lib.findRecord(recId);
+    const el     = document.getElementById('fine-preview');
+    if (!rec || !retDate) { el.innerHTML = ''; return; }
+    const fine = rec.calculateFine(retDate);
+    if (fine > 0) {
+      const days = IssuedRecord.daysBetween(rec.dueDate, retDate);
+      el.innerHTML = `
+        <div class="fine-box">
+          <div class="fine-label">
+            <strong>Late Return Fine</strong>
+            ${days} day(s) × Rs ${IssuedRecord.FINE_PER_DAY} per day
+          </div>
+          <div class="fine-amount">Rs ${fine}</div>
+        </div>`;
+    } else {
+      el.innerHTML = `
+        <div class="ontime-box">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Returned on time — no fine
+        </div>`;
+    }
+  },
+
+  processReturn() {
+    const recId  = document.getElementById('r-record').value;
+    const retDate= document.getElementById('r-date').value;
+    if (!recId || !retDate) { this.toast('Select a record and date', 'err'); return; }
+    try {
+      const fine = lib.returnBook(recId, retDate);
+      this.populateReturnRecord();
+      document.getElementById('fine-preview').innerHTML = '';
+      this.renderStats();
+      this.toast(fine > 0 ? `Return processed. Fine collected: Rs ${fine}` : 'Book returned — no fine', fine > 0 ? 'info' : 'ok');
+    } catch(e) {
+      this.toast(e.message, 'err');
+    }
+  },
+
+  // ── Fines ───────────────────────────
+  renderFines() {
+    const q       = document.getElementById('fine-search').value.toLowerCase();
+    const all     = lib.fineRecords();
+    const results = all.filter(r =>
+      r.member.toLowerCase().includes(q) || r.memberId.toLowerCase().includes(q));
+    const total   = all.reduce((s, r) => s + r.fine, 0);
+    const el      = document.getElementById('fines-table');
+    if (!results.length) {
+      el.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg><p>No fine records${q ? ' matching search' : ''}</p></div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px">
+        <span style="color:var(--text2)">${results.length} record(s)</span>
+        <strong>Total Collected: Rs ${total}</strong>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Book</th><th>Member</th><th>Due Date</th><th>Returned</th><th>Days Late</th><th>Fine</th></tr></thead>
+          <tbody>
+            ${results.map(r => {
+              const days = IssuedRecord.daysBetween(r.dueDate, r.returnDate);
+              return `<tr>
+                <td class="td-id">${r.id}</td>
+                <td class="td-title">${r.bookTitle}</td>
+                <td>
+                  <div>${r.member}</div>
+                  <div class="td-sub">${r.memberId}</div>
+                </td>
+                <td>${r.dueDate}</td>
+                <td>${r.returnDate}</td>
+                <td>${days}</td>
+                <td><span class="badge badge-overdue">Rs ${r.fine}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  },
+};
+
+// Global wrappers so onclick="" in HTML works
+function switchTab(name) { App.switchTab(name); }
+
+// ── Boot ──
+App.renderStats();
+App.renderBooks();
+
+</script>
+</body>
+</html>
